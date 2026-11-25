@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>大家來找碴！A4 對折黏貼版（單張高 9.0 cm × 寬 6.4 cm）</title>
+  <script src="cards_data.js"></script>
+  <style>
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #E2E8F0;
+      font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+    }
+    .no-print-bar {
+      background: #1E293B;
+      color: #FFFFFF;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+    .no-print-bar button {
+      background: #FACC15;
+      color: #1E293B;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .sheet {
+      width: 297mm;
+      height: 210mm;
+      background: #FFFFFF;
+      margin: 8mm auto;
+      padding: 5mm 12mm 5mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      page-break-after: always;
+      break-after: page;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+      position: relative;
+    }
+    .sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 8pt;
+      color: #475569;
+      border-bottom: 0.3mm solid #CBD5E1;
+      padding-bottom: 1.2mm;
+      margin-bottom: 3mm;
+    }
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: 128mm 128mm;
+      grid-template-rows: 90mm 90mm;
+      column-gap: 11mm;
+      row-gap: 7mm;
+      justify-content: center;
+      align-content: center;
+      margin: auto 0;
+    }
+    /* 每組對折卡：左邊 A 面 (64×90mm) + 右邊 B 面 (64×90mm) = 128×90mm */
+    .fold-pair {
+      width: 128mm;
+      height: 90mm;
+      display: flex;
+      position: relative;
+      border: 0.25mm solid #94A3B8;
+      background: #FFFFFF;
+    }
+    .card-face {
+      width: 64mm;
+      height: 90mm;
+      position: relative;
+      overflow: hidden;
+      background: #FFFFFF;
+    }
+    /* 卡牌圓角裁切框線 (5mm 圓角，與原版紙牌一致) */
+    .card-rounded-guide {
+      position: absolute;
+      inset: 0;
+      border-radius: 5mm;
+      border: 0.35mm solid #CBD5E1;
+      overflow: hidden;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-rounded-guide svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    /* 中央垂直對折虛線 */
+    .fold-line {
+      position: absolute;
+      left: 64mm;
+      top: -1.5mm;
+      bottom: -1.5mm;
+      width: 0;
+      border-left: 0.45mm dashed #EF4444;
+      z-index: 10;
+    }
+    .fold-label {
+      position: absolute;
+      left: 64mm;
+      top: -4.2mm;
+      transform: translateX(-50%);
+      background: #FFFFFF;
+      color: #DC2626;
+      font-size: 6.5pt;
+      font-weight: 800;
+      padding: 0 1.5mm;
+      white-space: nowrap;
+      z-index: 12;
+    }
+    .card-tag {
+      position: absolute;
+      top: -4.2mm;
+      left: 0;
+      font-size: 6.5pt;
+      color: #475569;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    @media print {
+      html, body {
+        background: #FFFFFF;
+      }
+      .no-print-bar {
+        display: none !important;
+      }
+      .sheet {
+        margin: 0;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="no-print-bar">
+    <div>
+      <strong>✂️ 大家來找碴！A4 對折黏貼版</strong>
+      <span style="font-size:13px;color:#CBD5E1;margin-left:12px;">
+        每張完成尺寸：<b>高 9.0 cm × 寬 6.4 cm</b>（含 12 張原版迷你版卡牌 + 2 張同尺寸遊戲說明書卡 + 4 張加碼卡）｜列印時請選擇「實際大小 / 縮放 100%」
+      </span>
+    </div>
+    <button onclick="window.print()">🖨️ 立即列印 / 另存 PDF</button>
+  </div>
+
+  <div id="sheets-container"></div>
+
+  <script>
+    // 將卡牌排入 A4 橫向頁（每頁 4 組對折卡）
+    // 第 1~3 頁：原版 12 張卡牌 (#01 ~ #12)
+    // 第 4 頁：2 張同尺寸遊戲說明書卡 (封面/規則一、規則二/封底) + 加碼卡 #13, #14
+    // 第 5 頁：加碼卡 #15, #16
+    const orderedItems = [
+      ...CARDS_DATA.slice(0, 12).map(c => ({ type: 'card', data: c })),
+      ...RULES_CARDS.map(r => ({ type: 'rule', data: r })),
+      ...CARDS_DATA.slice(12, 16).map(c => ({ type: 'card', data: c }))
+    ];
+
+    const container = document.getElementById('sheets-container');
+    const perPage = 4;
+    const totalPages = Math.ceil(orderedItems.length / perPage);
+
+    for (let p = 0; p < totalPages; p++) {
+      const slice = orderedItems.slice(p * perPage, (p + 1) * perPage);
+      const sheet = document.createElement('div');
+      sheet.className = 'sheet';
+
+      let pageTitle = '';
+      if (p < 3) {
+        pageTitle = `原版 12 張卡牌組（第 ${p * 4 + 1} ~ ${p * 4 + slice.length} 張）`;
+      } else if (p === 3) {
+        pageTitle = `遊戲封面與規則說明書卡（2 張）＋ 加碼卡牌（#13 ~ #14）`;
+      } else {
+        pageTitle = `加碼卡牌（#15 ~ #16）`;
+      }
+
+      sheet.innerHTML = `
+        <div class="sheet-header">
+          <div><b>《大家來找碴！Schau mal!》A4 對折黏貼版</b> — ${pageTitle}</div>
+          <div>單張完成尺寸：<b>寬 6.4 cm × 高 9.0 cm</b> ｜ 沿外框剪下後，沿中央紅虛線背對背對折黏貼即可</div>
+          <div>第 ${p + 1} / ${totalPages} 頁</div>
+        </div>
+        <div class="grid-2x2">
+          ${slice.map(item => {
+            const d = item.data;
+            const sideAContent = item.type === 'card' ? d.renderSVG('A') : d.renderHTML('A');
+            const sideBContent = item.type === 'card' ? d.renderSVG('B') : d.renderHTML('B');
+            const numLabel = item.type === 'card' ? `#${String(d.id).padStart(2, '0')} ${d.name}` : `📘 ${d.name}`;
+            return `
+              <div class="fold-pair">
+                <div class="card-tag">${numLabel}</div>
+                <div class="fold-label">▼ 對折線 (6.4×9cm) ▼</div>
+                <div class="fold-line"></div>
+                <div class="card-face side-a">
+                  <div class="card-rounded-guide">${sideAContent}</div>
+                </div>
+                <div class="card-face side-b">
+                  <div class="card-rounded-guide">${sideBContent}</div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+      container.appendChild(sheet);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>《大家來找碴！Schau mal!》互動式視覺觀察學習網 & 桌遊教材小舖</title>
+  <script src="cards_data.js"></script>
+  <style>
+    :root {
+      --primary: #1D4ED8;
+      --primary-dark: #1E3A8A;
+      --accent: #FACC15;
+      --accent-dark: #CA8A04;
+      --danger: #DC2626;
+      --success: #16A34A;
+      --bg-warm: #FEF9C3;
+      --card-ratio: 64 / 90;
+    }
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+      background: #FEFCE8;
+      color: #1E293B;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    /* 頂部導覽列 */
+    .navbar {
+      background: linear-gradient(135deg, #FACC15 0%, #EAB308 100%);
+      border-bottom: 4px solid #CA8A04;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-logo {
+      background: #1D4ED8;
+      color: #FFFFFF;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 900;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .brand-text h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 900;
+      color: #1E3A8A;
+      text-shadow: 1.5px 1.5px 0 #FFFFFF;
+    }
+    .brand-text p {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #78350F;
+    }
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tab-btn {
+      background: rgba(255,255,255,0.85);
+      color: #1E3A8A;
+      border: 2px solid #CA8A04;
+      padding: 9px 16px;
+      border-radius: 99px;
+      font-size: 14.5px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tab-btn:hover {
+      transform: translateY(-2px);
+      background: #FFFFFF;
+    }
+    .tab-btn.active {
+      background: #1D4ED8;
+      color: #FFFFFF;
+      border-color: #1E3A8A;
+      box-shadow: 0 4px 10px rgba(29,78,216,0.3);
+    }
+
+    /* 主內容區 */
+    main {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+      flex: 1;
+    }
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* 遊戲控制面板 */
+    .game-dashboard {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 20px 24px;
+      border: 3px solid #FDE047;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .stat-pill {
+      background: #FEF9C3;
+      border: 2px solid #FACC15;
+      padding: 8px 16px;
+      border-radius: 14px;
+      font-weight: 900;
+      font-size: 15px;
+      color: #1E3A8A;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .difficulty-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .diff-btn {
+      background: #F1F5F9;
+      border: 2px solid #CBD5E1;
+      color: #334155;
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .diff-btn.active {
+      background: #DBEAFE;
+      border-color: #2563EB;
+      color: #1D4ED8;
+    }
+
+    /* 遊戲桌面區 */
+    .play-table {
+      background: radial-gradient(circle at center, #15803D 0%, #14532D 100%);
+      border: 8px solid #78350F;
+      border-radius: 28px;
+      padding: 28px 24px;
+      min-height: 490px;
+      box-shadow: inset 0 0 40px rgba(0,0,0,0.35), 0 10px 25px rgba(0,0,0,0.15);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .prompt-banner {
+      background: rgba(255,255,255,0.95);
+      color: #1E293B;
+      padding: 12px 26px;
+      border-radius: 99px;
+      font-size: 18px;
+      font-weight: 900;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      text-align: center;
+      margin-bottom: 20px;
+      border: 3px solid #FACC15;
+      z-index: 10;
+    }
+    .table-cards-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 22px;
+      margin: 10px 0 24px;
+      z-index: 10;
+    }
+
+    /* 3D 互動卡牌 (維持 6.4 : 9.0 真實比例) */
+    .game-card-wrap {
+      width: 168px;
+      height: 236px;
+      perspective: 1000px;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.2s;
+    }
+    .game-card-wrap:hover {
+      transform: translateY(-6px) scale(1.03);
+    }
+    .game-card-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+      border-radius: 14px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.32);
+    }
+    .game-card-inner.flipped {
+      transform: rotateY(180deg);
+    }
+    .game-card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      background: #FFFFFF;
+      border-radius: 14px;
+      border: 4px solid #F8FAFC;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .game-card-face.side-b {
+      transform: rotateY(180deg);
+    }
+    .game-card-face svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .card-badge-num {
+      position: absolute;
+      bottom: 6px;
+      right: 8px;
+      background: rgba(241,245,249,0.9);
+      color: #64748B;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 99px;
+    }
+    .game-card-wrap.correct-glow .game-card-inner {
+      box-shadow: 0 0 0 6px #22C55E, 0 0 28px #4ADE80;
+    }
+    .game-card-wrap.wrong-shake {
+      animation: shake 0.4s ease;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      75% { transform: translateX(10px); }
+    }
+
+    /* 遮住眼睛動畫層 */
+    .blindfold-overlay {
+      position: absolute;
+      inset: 0;
+      background: #0F172A;
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    .blindfold-overlay.show {
+      opacity: 0.97;
+      pointer-events: auto;
+    }
+    .blindfold-emoji {
+      font-size: 76px;
+      margin-bottom: 12px;
+      animation: bounce 0.8s infinite alternate;
+    }
+    @keyframes bounce {
+      from { transform: scale(0.95); }
+      to { transform: scale(1.1); }
+    }
+
+    /* 遊戲大按鈕 */
+    .big-action-btn {
+      background: linear-gradient(135deg, #FACC15 0%, #F59E0B 100%);
+      color: #1E293B;
+      border: 3px solid #FFFFFF;
+      padding: 13px 32px;
+      border-radius: 99px;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.28);
+      transition: transform 0.15s;
+      z-index: 10;
+    }
+    .big-action-btn:hover {
+      transform: scale(1.05);
+    }
+
+    /* 學習回饋彈窗 / 故事卡區 */
+    .story-feedback-box {
+      margin-top: 22px;
+      background: #FFFFFF;
+      border-radius: 20px;
+      border: 3px solid #60A5FA;
+      padding: 20px 24px;
+      box-shadow: 0 6px 18px rgba(37,99,235,0.1);
+      display: none;
+    }
+    .story-feedback-box.show {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .compare-pair {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .compare-thumb {
+      width: 96px;
+      height: 135px;
+      border: 2px solid #CBD5E1;
+      border-radius: 10px;
+      background: #FFF;
+      overflow: hidden;
+      position: relative;
+    }
+    .compare-thumb span {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      background: rgba(15,23,42,0.75);
+      color: #FFF;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .story-details {
+      flex: 1;
+      min-width: 280px;
+    }
+    .story-details h3 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      color: #1E3A8A;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .voice-btn {
+      background: #EFF6FF;
+      color: #1D4ED8;
+      border: 1.5px solid #93C5FD;
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .voice-btn:hover {
+      background: #DBEAFE;
+    }
+
+    /* 圖鑑與雙語學習館 */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 22px;
+    }
+    .learn-card {
+      background: #FFFFFF;
+      border-radius: 20px;
+      border: 2.5px solid #FDE047;
+      padding: 18px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .learn-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .learn-card-top h3 {
+      margin: 0;
+      font-size: 18px;
+      color: #1E3A8A;
+    }
+    .en-tag {
+      background: #DBEAFE;
+      color: #1D4ED8;
+      font-weight: 800;
+      font-size: 12.5px;
+      padding: 3px 10px;
+      border-radius: 99px;
+    }
+    .interactive-flip-stage {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 0;
+    }
+    .learn-note {
+      background: #F8FAFC;
+      border-left: 4px solid #3B82F6;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #334155;
+    }
+
+    /* 測驗區 */
+    .quiz-box {
+      background: #FFFFFF;
+      border-radius: 24px;
+      border: 3px solid #FACC15;
+      padding: 28px;
+      max-width: 820px;
+      margin: 0 auto;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.07);
+      text-align: center;
+    }
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 540px;
+      margin: 20px auto 0;
+    }
+    .quiz-opt-btn {
+      background: #F8FAFC;
+      border: 2px solid #CBD5E1;
+      padding: 14px 20px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #1E293B;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: left;
+    }
+    .quiz-opt-btn:hover {
+      border-color: #3B82F6;
+      background: #EFF6FF;
+    }
+    .quiz-opt-btn.correct {
+      background: #DCFCE7;
+      border-color: #16A34A;
+      color: #14532D;
+    }
+    .quiz-opt-btn.wrong {
+      background: #FEE2E2;
+      border-color: #DC2626;
+      color: #7F1D1D;
+    }
+
+    /* 教材網店 / 列印小舖區 */
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 24px;
+    }
+    .product-card {
+      background: #FFFFFF;
+      border-radius: 22px;
+      border: 3px solid #FDE047;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.07);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .product-banner {
+      background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
+      padding: 24px;
+      text-align: center;
+      border-bottom: 2px solid #BFDBFE;
+    }
+    .product-body {
+      padding: 22px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .price-tag {
+      display: inline-block;
+      background: #DCFCE7;
+      color: #15803D;
+      font-weight: 900;
+      font-size: 14px;
+      padding: 4px 12px;
+      border-radius: 99px;
+      margin-bottom: 8px;
+    }
+    .shop-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .shop-btn {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: 900;
+      font-size: 14.5px;
+      transition: transform 0.15s;
+    }
+    .shop-btn:hover {
+      transform: translateY(-2px);
+    }
+    .shop-btn.primary {
+      background: #1D4ED8;
+      color: #FFFFFF;
+    }
+    .shop-btn.outline {
+      background: #FEF9C3;
+      color: #1E3A8A;
+      border: 2px solid #CA8A04;
+    }
+    footer {
+      background: #1E293B;
+      color: #CBD5E1;
+      text-align: center;
+      padding: 20px;
+      font-size: 13.5px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部導覽列 -->
+  <nav class="navbar">
+    <div class="brand">
+      <div class="brand-logo">找</div>
+      <div class="brand-text">
+        <h1>🔊 《大家來找碴！Schau mal!》3–6 歲幼兒語音互動學習網</h1>
+        <p>點擊卡牌即可聽取「國語發音、變化小故事、互動找碴問答、雙語句型」｜實體卡牌尺寸：高 9.0 cm × 寬 6.4 cm</p>
+      </div>
+    </div>
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="switchTab('game')">🎮 互動找碴遊戲</button>
+      <button class="tab-btn" onclick="switchTab('learn')">📚 有聲觀察故事館</button>
+      <button class="tab-btn" onclick="switchTab('quiz')">🧠 觀察力小測驗</button>
+      <button class="tab-btn" onclick="switchTab('shop')">🛍️ 實體教材列印小舖</button>
+    </div>
+  </nav>
+
+  <!-- 頂部語音小老師狀態與語速控制列 -->
+  <div style="background:#FEF3C7;border-bottom:3px solid #F59E0B;padding:10px 24px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+    <div style="display:flex;align-items:center;gap:10px;font-weight:900;color:#92400E;font-size:14.5px;">
+      <span id="speaking-dot" style="width:12px;height:12px;border-radius:50%;background:#16A34A;display:inline-block;"></span>
+      <span id="speaking-text">🔈 語音小老師待命中（點擊任一張卡牌或語音按鈕即可聽故事喔！）</span>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:13px;font-weight:800;color:#78350F;">
+      <label>🗣️ 語速：
+        <select id="voice-rate" style="padding:4px 8px;border-radius:8px;border:2px solid #F59E0B;font-weight:800;background:#FFF;">
+          <option value="0.82">幼兒慢速 (0.8x)</option>
+          <option value="0.92" selected>親切適中 (0.9x)</option>
+          <option value="1.05">正常語速 (1.0x)</option>
+        </select>
+      </label>
+      <label>🎵 聲線：
+        <select id="voice-select" style="padding:4px 8px;border-radius:8px;border:2px solid #F59E0B;font-weight:800;background:#FFF;"></select>
+      </label>
+      <button onclick="if('speechSynthesis' in window) window.speechSynthesis.cancel(); document.getElementById('speaking-text').textContent='🔈 已停止發音';" style="background:#DC2626;color:#FFF;border:none;padding:6px 12px;border-radius:8px;font-weight:900;cursor:pointer;">⏹️ 停止發音</button>
+    </div>
+  </div>
+
+  <main>
+    <!-- 分頁 1：互動找碴大挑戰 -->
+    <section id="tab-game" class="tab-panel active">
+      <div class="game-dashboard">
+        <div class="stats-row">
+          <div class="stat-pill">⭐ 得分：<span id="score-val">0</span></div>
+          <div class="stat-pill">🔥 連續答對：<span id="streak-val">0</span></div>
+          <div class="stat-pill">🏆 第 <span id="round-val">1</span> 回合</div>
+        </div>
+        <div class="difficulty-group">
+          <span style="font-weight:900;font-size:14px;color:#475569;">桌面卡牌數量：</span>
+          <button class="diff-btn" onclick="setCardCount(3, this)">🌱 幼幼 3 張</button>
+          <button class="diff-btn active" onclick="setCardCount(4, this)">⭐ 經典 4 張</button>
+          <button class="diff-btn" onclick="setCardCount(6, this)">🔥 進階 6 張</button>
+          <button class="diff-btn" onclick="setCardCount(8, this)">👑 大師 8 張</button>
+        </div>
+      </div>
+
+      <div class="play-table">
+        <!-- 遮眼動畫層 -->
+        <div id="blindfold-layer" class="blindfold-overlay">
+          <div class="blindfold-emoji">🙈</div>
+          <h2 style="margin:0 0 8px;font-size:28px;color:#FACC15;">請遮住眼睛...正在偷偷翻牌！</h2>
+          <p style="margin:0;font-size:16px;color:#CBD5E1;">準備張開眼睛找出哪一張牌不一樣囉！</p>
+        </div>
+
+        <div id="game-prompt" class="prompt-banner">
+          👀 第 1 步：請仔細觀察並記住桌面上每張卡牌的樣子！（可搭配說故事記憶法）
+        </div>
+
+        <div id="table-cards" class="table-cards-grid"></div>
+
+        <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+          <button id="main-game-btn" class="big-action-btn" onclick="handleGameAction()">
+            🙈 我記住了！遮住眼睛翻牌
+          </button>
+          <button class="big-action-btn" style="background:#FFFFFF;color:#1E3A8A;font-size:15px;padding:12px 22px;" onclick="startNewRound()">
+            🔄 換一組卡牌
+          </button>
+        </div>
+      </div>
+
+      <!-- 答題後的雙語故事與觀察回饋 -->
+      <div id="story-feedback" class="story-feedback-box"></div>
+    </section>
+
+    <!-- 分頁 2：雙語觀察故事館 -->
+    <section id="tab-learn" class="tab-panel">
+      <div class="game-dashboard">
+        <div>
+          <h2 style="margin:0;color:#1E3A8A;font-size:22px;">📚 雙語看圖說故事 & 3D 翻牌學習館</h2>
+          <p style="margin:4px 0 0;color:#475569;font-size:14px;font-weight:700;">
+            點擊任一張卡牌即可 3D 翻面！鼓勵孩子用完整的句子說出「原本是什麼樣子 ➔ 變成了什麼樣子」，還能點選中英文語音朗讀。
+          </p>
+        </div>
+      </div>
+      <div id="learn-gallery" class="gallery-grid"></div>
+    </section>
+
+    <!-- 分頁 3：觀察力小測驗 -->
+    <section id="tab-quiz" class="tab-panel">
+      <div class="quiz-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <span class="stat-pill">🎯 觀察力問答挑戰</span>
+          <span class="stat-pill">答對題數：<span id="quiz-score">0</span></span>
+        </div>
+        <h2 id="quiz-question-title" style="color:#1E3A8A;margin:8px 0 16px;">仔細看左邊 (A面) 和右邊 (B面)，哪裡不一樣呢？</h2>
+        <div id="quiz-cards-stage" style="display:flex;justify-content:center;align-items:center;gap:24px;flex-wrap:wrap;"></div>
+        <div id="quiz-options" class="quiz-options"></div>
+        <div id="quiz-explain" style="margin-top:16px;font-weight:800;font-size:15.5px;min-height:24px;"></div>
+        <button id="quiz-next-btn" class="big-action-btn" style="margin-top:14px;display:none;" onclick="loadNextQuiz()">下一題 ➔</button>
+      </div>
+    </section>
+
+    <!-- 分頁 4：實體桌遊教材列印小舖 -->
+    <section id="tab-shop" class="tab-panel">
+      <div class="game-dashboard">
+        <div>
+          <h2 style="margin:0;color:#1E3A8A;font-size:22px;">🛍️ 實體桌遊 DIY 教材列印小舖（高 9.0 cm × 寬 6.4 cm）</h2>
+          <p style="margin:4px 0 0;color:#475569;font-size:14px;font-weight:700;">
+            除了在網站上互動學習，您也可以一鍵下載或列印成實體雙面桌遊卡牌（含 16 張雙面找碴卡 ＋ 2 張同尺寸黃色遊戲說明書卡）！
+          </p>
+        </div>
+      </div>
+
+      <div class="shop-grid">
+        <!-- 商品 1：A4 對折黏貼版 -->
+        <div class="product-card">
+          <div class="product-banner">
+            <div style="font-size:48px;margin-bottom:8px;">✂️</div>
+            <h3 style="margin:0;color:#1E3A8A;font-size:20px;">【A4 對折黏貼版】全套桌遊教材包</h3>
+            <p style="margin:6px 0 0;font-size:13.5px;color:#3B82F6;font-weight:800;">最推薦！單面列印後沿虛線對折黏貼，100% 免對位</p>
+          </div>
+          <div class="product-body">
+            <div>
+              <span class="price-tag">🎁 免費開放下載 / 直接列印</span>
+              <ul style="padding-left:20px;line-height:1.75;font-size:14px;color:#334155;font-weight:700;">
+                <li><b>完成尺寸</b>：每張精準 <b>高 9.0 公分 × 寬 6.4 公分</b>（含 5mm 圓角裁切線）</li>
+                <li><b>收錄內容</b>：原版經典 12 張找碴卡 ＋ 4 張加碼卡 ＋ <b>2 張同尺寸封面與規則說明書卡</b></li>
+                <li><b>製作方式</b>：一般印表機單面列印（選 100% 實際大小），剪下外框後沿中間紅虛線對折塗膠即完成！</li>
+              </ul>
+            </div>
+            <div class="shop-btn-group">
+              <a class="shop-btn primary" href="A4_對折黏貼版_高9寬6.4cm.pdf" target="_blank">📄 下載 / 開啟 PDF 檔</a>
+              <a class="shop-btn outline" href="A4_對折黏貼版_高9寬6.4cm.html" target="_blank">🖨️ 開啟網頁直接列印</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 商品 2：A4 雙面列印版 -->
+        <div class="product-card">
+          <div class="product-banner">
+            <div style="font-size:48px;margin-bottom:8px;">🖨️</div>
+            <h3 style="margin:0;color:#1E3A8A;font-size:20px;">【A4 雙面列印對齊版】九宮格教材包</h3>
+            <p style="margin:6px 0 0;font-size:13.5px;color:#3B82F6;font-weight:800;">適合雙面印表機或影印店厚磅卡紙輸出</p>
+          </div>
+          <div class="product-body">
+            <div>
+              <span class="price-tag">🎁 免費開放下載 / 直接列印</span>
+              <ul style="padding-left:20px;line-height:1.75;font-size:14px;color:#334155;font-weight:700;">
+                <li><b>完成尺寸</b>：每張精準 <b>高 9.0 公分 × 寬 6.4 公分</b>（每頁 3×3 九宮格共 9 張）</li>
+                <li><b>自動鏡像對位</b>：奇數頁為正面 (A面)，偶數頁已自動水平鏡像反轉 (B面)，雙面列印選「長邊翻頁」即可正反對齊</li>
+                <li><b>完整收錄</b>：共 18 張（16 張遊戲卡 + 2 張同尺寸黃色說明書卡，剛好 2 組九宮格）</li>
+              </ul>
+            </div>
+            <div class="shop-btn-group">
+              <a class="shop-btn primary" href="A4_雙面列印版_高9寬6.4cm.pdf" target="_blank">📄 下載 / 開啟 PDF 檔</a>
+              <a class="shop-btn outline" href="A4_雙面列印版_高9寬6.4cm.html" target="_blank">🖨️ 開啟網頁直接列印</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 商品 3：同尺寸遊戲說明書預覽 -->
+        <div class="product-card">
+          <div class="product-banner">
+            <div style="font-size:48px;margin-bottom:8px;">📘</div>
+            <h3 style="margin:0;color:#1E3A8A;font-size:20px;">同尺寸【遊戲封面與規則說明書卡】</h3>
+            <p style="margin:6px 0 0;font-size:13.5px;color:#3B82F6;font-weight:800;">與遊戲卡相同大小 (6.4 × 9.0 cm)，可一起收進牌盒</p>
+          </div>
+          <div class="product-body">
+            <div id="shop-rules-preview" style="display:flex;justify-content:center;gap:12px;margin:8px 0;"></div>
+            <p style="font-size:13px;color:#475569;text-align:center;font-weight:700;margin:8px 0 0;">
+              已包含於上方兩份列印教材包中，亦可開啟完整圖鑑中心預覽
+            </p>
+            <div class="shop-btn-group">
+              <a class="shop-btn outline" href="大家來找碴_互動預覽與列印中心.html" target="_blank">🔍 開啟全套卡牌圖鑑預覽頁</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    《大家來找碴！Schau mal!》互動式視覺觀察學習網 & 桌遊教材中心 ｜ 卡牌標準規格：高 9.0 cm × 寬 6.4 cm
+  </footer>
+
+  <script>
+    // 雙語教學與故事資料庫
+    const LEARNING_META = {
+      1: {
+        enName: "Chameleon",
+        storyA: "橘棕色的變色龍趴在樹枝上，顏色跟樹枝好像喔！",
+        storyB: "哇！變色龍變成鮮綠色了，跟樹葉融為一體！",
+        enSentence: "The brown chameleon turned bright green!",
+        question: "找找看，變色龍身上的顏色變成什麼顏色了？",
+        fact: "科普小知識：變色龍不只為了偽裝而變色，當牠們心情興奮、緊張或溫度改變時，皮膚裡的色素細胞也會跟著變色喔！",
+        wrongOpts: ["樹枝上的樹葉掉光了", "變色龍從樹枝上跳下來了"]
+      },
+      2: {
+        enName: "Hatching Chick",
+        storyA: "可愛的小黃雞剛破殼而出，頭上還戴著白色蛋殼帽！",
+        storyB: "小雞揮揮翅膀，頭上的蛋殼掉到右下角的地上囉！",
+        enSentence: "The little chick's eggshell hat fell onto the ground!",
+        question: "小雞頭上的白色蛋殼跑到哪裡去了呢？",
+        fact: "觀察力引導：引導孩子認識『在頭上 (on the head)』與『掉在地上 (on the ground)』的位置變化。",
+        wrongOpts: ["小雞的羽毛變成藍色的了", "左下角的小綠草消失了"]
+      },
+      3: {
+        enName: "Treasure Chest",
+        storyA: "紅金色的神祕寶箱蓋子高高掀開，裡面藏著什麼呢？",
+        storyB: "寶箱蓋子緊緊蓋上並扣好金色鎖頭了！",
+        enSentence: "The treasure chest was open, and now it is closed and locked!",
+        question: "注意看寶箱的蓋子，發生了什麼變化？",
+        fact: "觀察力引導：認識日常生活中的相反詞『打開 (Open)』與『關上 (Close)』。",
+        wrongOpts: ["寶箱裡面裝滿了鑽石與金幣", "寶箱變成了藍色的鐵盒"]
+      },
+      4: {
+        enName: "Circus Clown",
+        storyA: "馬戲團小丑哈哈大笑露出白牙，紅帽子頂端的黃球朝右邊彎！",
+        storyB: "小丑嘴角下垂變成哭哭臉，連帽子頂端的黃球也彎向左邊了！",
+        enSentence: "The happy smiling clown became a sad crying clown!",
+        question: "小丑的嘴巴表情和帽子頂端的黃色絨球有什麼不同？",
+        fact: "觀察力引導：這張卡有兩個細節變化喔！除了『笑臉變哭臉』，小丑紅帽子的尖端與黃色絨球方向也左右相反！",
+        wrongOpts: ["小丑的粉紅大鼻子不見了", "小丑的綠色頭髮變成了紫色"]
+      },
+      5: {
+        enName: "Birthday Cupcake",
+        storyA: "草莓杯子蛋糕上的三根黃色蠟燭都點燃著溫暖的火苗！",
+        storyB: "呼～中間那根蠟燭被吹熄了，冒出一縷彎彎的灰煙！",
+        enSentence: "The middle candle on the birthday cupcake was blown out!",
+        question: "蛋糕上的三根蠟燭，哪一根發生了變化？",
+        fact: "說故事引導：可以和孩子一起唱生日快樂歌、假裝許願吹蠟燭，觀察火苗變成煙霧的因果關係。",
+        wrongOpts: ["蛋糕上的彩色糖珠全部不見了", "粉藍色的蛋糕杯變成了綠色"]
+      },
+      6: {
+        enName: "Fairy Tale Cottage",
+        storyA: "小木屋的煙囪冒出三朵白煙，閣樓圓窗打開有一隻小黃鳥！",
+        storyB: "煙囪沒有冒煙了，閣樓的圓窗也關起來囉！",
+        enSentence: "The chimney stopped smoking and the attic window is closed!",
+        question: "看看屋頂的煙囪和閣樓的圓窗，哪裡不一樣了？",
+        fact: "說故事引導：有人在家生火煮飯時煙囪會冒煙，小鳥也來窗邊唱歌；出門時就把窗戶關好囉！",
+        wrongOpts: ["小木屋的紅色屋頂變成了黃色", "門口的木門被打開了"]
+      },
+      7: {
+        enName: "Sunny Sunflower",
+        storyA: "花盆裡的向日葵還合攏著花瓣，是一顆含苞待放的花苞！",
+        storyB: "太陽出來了，向日葵展開金黃色花瓣，露出笑臉燦爛盛開！",
+        enSentence: "The flower bud bloomed into a big bright sunflower!",
+        question: "花莖頂端的花朵發生了什麼奇妙的成長變化？",
+        fact: "科普小知識：植物會先長出花苞保護花蕊，等成熟後花瓣展開就是『開花 (Bloom)』囉！",
+        wrongOpts: ["花莖上的兩片綠葉掉下來了", "橘色的花盆破了一個洞"]
+      },
+      8: {
+        enName: "Sun and Cloud",
+        storyA: "害羞的太陽公公躲在白雲後面，只露出一半的臉！",
+        storyB: "太陽公公從雲後面跑出來，高高掛在白雲的正上方！",
+        enSentence: "The sun came out from behind the cloud and shines high above!",
+        question: "太陽和白雲的相對位置有什麼改變？",
+        fact: "觀察力引導：認識空間方位詞『在⋯⋯後面 (behind)』與『在⋯⋯上方 (above)』。",
+        wrongOpts: ["白雲下起了傾盆大雨", "太陽變成了彎彎的月亮"]
+      },
+      9: {
+        enName: "Cute Puppy",
+        storyA: "小狗狗精神奕奕地抬起頭、吐出粉紅舌頭開心地搖尾巴！",
+        storyB: "小狗狗玩累了，趴在軟墊上閉著眼睛睡著了（Zzz）！",
+        enSentence: "The playful puppy lay down and fell fast asleep!",
+        question: "草墊上的小狗狗正在做什麼不同的事呢？",
+        fact: "說故事引導：就像原版說明書建議的一樣，讓孩子大聲說出『狗狗睡著了！』就能輕鬆記住牌面狀態。",
+        wrongOpts: ["小狗狗叼著一根大骨頭", "綠色的草墊變成了粉紅色"]
+      },
+      10: {
+        enName: "Traffic Light",
+        storyA: "紅綠燈最下面的『綠燈』亮起了，可以安全過馬路！",
+        storyB: "紅綠燈最上面的『紅燈』亮起了，要停下來等待喔！",
+        enSentence: "The green traffic light changed to a red stop light!",
+        question: "紅綠燈號誌上亮起的燈號顏色有什麼變化？",
+        fact: "生活安全教育：紅燈停、綠燈行、黃燈亮了要小心！透過找碴遊戲順便學習交通安全。",
+        wrongOpts: ["中間的黃燈亮起來了", "紅綠燈柱子歪掉了"]
+      },
+      11: {
+        enName: "Mushroom & Ant",
+        storyA: "紅底白點的大香菇底下，有一隻黑色小螞蟻在草地上爬！",
+        storyB: "嘿咻嘿咻！小螞蟻爬到大香菇紅色的傘頂上面去了！",
+        enSentence: "The little black ant climbed all the way to the top of the mushroom!",
+        question: "找找看，那隻黑色小螞蟻從哪裡爬到哪裡去了？",
+        fact: "細微觀察挑戰：小螞蟻體積很小，能訓練孩子的視覺搜尋能力與空間位置感！",
+        wrongOpts: ["香菇上的白色圓點全部消失了", "草地上多長出了一朵小香菇"]
+      },
+      12: {
+        enName: "Boy with a Cap",
+        storyA: "穿著紅衣服的小男孩，頭上戴著一頂帥氣的藍色棒球帽！",
+        storyB: "小男孩把藍色棒球帽拿下來了，露出頭頂翹翹的棕色頭髮！",
+        enSentence: "The boy took off his blue cap and showed his spiky hair!",
+        question: "小男孩的頭頂上有什麼不一樣的地方？",
+        fact: "觀察力引導：認識穿戴衣物的動詞『戴上帽子 (put on a cap)』與『脫下帽子 (take off a cap)』。",
+        wrongOpts: ["小男孩的紅色上衣變成了綠色", "小男孩戴上了一副太陽眼鏡"]
+      },
+      13: {
+        enName: "Goldfish in a Bowl",
+        storyA: "小金魚在魚缸裡朝左邊游，嘴邊還吐出三顆圓圓的水泡泡！",
+        storyB: "小金魚轉過身朝右邊游，水泡泡也消失了！",
+        enSentence: "The goldfish turned around to swim right without bubbles!",
+        question: "魚缸裡的小金魚游動的方向和泡泡有什麼變化？",
+        fact: "觀察力引導：這張卡訓練孩子的『左右方向感（Left & Right）』以及有無水泡的細節觀察！",
+        wrongOpts: ["魚缸裡的水草變成了紅色珊瑚", "魚缸裡多了一隻小烏龜"]
+      },
+      14: {
+        enName: "Ice Cream Cone",
+        storyA: "草莓甜筒冰淇淋圓滾滾的，最上面還放了一顆鮮紅櫻桃！",
+        storyB: "啊姆！頂端的紅櫻桃被吃掉了，冰淇淋右上角還被咬了一大口！",
+        enSentence: "Someone ate the cherry and took a big bite of the ice cream!",
+        question: "好吃的草莓冰淇淋發生了什麼事？",
+        fact: "說故事引導：誰偷吃了一口冰淇淋？引導孩子觀察食物被咬一口前後的形狀改變。",
+        wrongOpts: ["草莓冰淇淋變成了巧克力口味", "下面的脆皮甜筒破掉了"]
+      },
+      15: {
+        enName: "Night Owl",
+        storyA: "夜空下的紫棕色貓頭鷹站在樹枝上，張大金黃色的圓眼睛！",
+        storyB: "貓頭鷹把眼睛閉起來，在樹枝上安靜地睡著了！",
+        enSentence: "The wide-awake owl closed its big eyes to sleep!",
+        question: "樹枝上的貓頭鷹臉部表情有什麼變化？",
+        fact: "科普小知識：貓頭鷹是夜行性鳥類，大大的眼睛在夜晚看得很清楚，而且脖子可以轉動 270 度喔！",
+        wrongOpts: ["天上的彎月變成了大太陽", "貓頭鷹飛離了樹枝"]
+      },
+      16: {
+        enName: "Red Apple & Caterpillar",
+        storyA: "這是一顆完整又光滑的大紅蘋果，上面有一片綠葉！",
+        storyB: "驚喜！大紅蘋果的右邊破了一個洞，鑽出一隻可愛的綠色毛毛蟲！",
+        enSentence: "A cute green caterpillar popped out from the red apple!",
+        question: "仔細看大紅蘋果的右邊，出現了什麼小動物？",
+        fact: "說故事引導：毛毛蟲最愛吃香甜的蘋果了，吃飽長大後就會結蛹變成美麗的蝴蝶喔！",
+        wrongOpts: ["紅蘋果變成了青蘋果", "蘋果頂端的綠葉枯萎掉下來了"]
+      }
+    };
+
+    // Web Audio 合成音效 (無需外部檔案)
+    const AudioFx = {
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+      },
+      playTone(freq, duration, type = 'sine', delay = 0) {
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+          gain.gain.setValueAtTime(0.16, this.ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + delay);
+          osc.stop(this.ctx.currentTime + delay + duration);
+        } catch (e) {}
+      },
+      playSuccess() {
+        this.playTone(523.25, 0.12, 'triangle', 0);
+        this.playTone(659.25, 0.12, 'triangle', 0.1);
+        this.playTone(783.99, 0.14, 'triangle', 0.2);
+        this.playTone(1046.5, 0.3, 'triangle', 0.3);
+      },
+      playWrong() {
+        this.playTone(240, 0.18, 'sawtooth', 0);
+        this.playTone(180, 0.28, 'sawtooth', 0.16);
+      },
+      playFlip() {
+        this.playTone(440, 0.08, 'sine', 0);
+        this.playTone(587.33, 0.1, 'sine', 0.06);
+      }
+    };
+
+    // 語音朗讀功能（支援語速調整、台灣國語聲線選擇與即時字幕顯示）
+    function loadVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const select = document.getElementById('voice-select');
+      if (!select) return;
+      select.innerHTML = '';
+      const sorted = [...voices].sort((a, b) => {
+        const aTW = a.lang.toLowerCase().includes('zh-tw') ? 2 : (a.lang.toLowerCase().includes('zh') ? 1 : 0);
+        const bTW = b.lang.toLowerCase().includes('zh-tw') ? 2 : (b.lang.toLowerCase().includes('zh') ? 1 : 0);
+        return bTW - aTW;
+      });
+      sorted.forEach((v, i) => {
+        if (v.lang.toLowerCase().includes('zh') || v.lang.toLowerCase().includes('en') || i < 5) {
+          const opt = document.createElement('option');
+          opt.value = v.name;
+          opt.textContent = `${v.name} (${v.lang})`;
+          select.appendChild(opt);
+        }
+      });
+      if (select.options.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = '系統預設語音 (zh-TW)';
+        select.appendChild(opt);
+      }
+    }
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function speakText(text, lang = 'zh-TW') {
+      const statusEl = document.getElementById('speaking-text');
+      if (statusEl) statusEl.textContent = '🔊 正在朗讀：' + text;
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = lang;
+      const rateEl = document.getElementById('voice-rate');
+      utter.rate = rateEl ? parseFloat(rateEl.value) : 0.92;
+      if (lang === 'zh-TW') {
+        const select = document.getElementById('voice-select');
+        const voices = window.speechSynthesis.getVoices() || [];
+        const chosen = voices.find(v => select && v.name === select.value) ||
+                       voices.find(v => v.lang.toLowerCase().includes('zh-tw'));
+        if (chosen) utter.voice = chosen;
+      }
+      utter.onend = () => {
+        if (statusEl) statusEl.textContent = '🔈 朗讀完畢：' + text;
+      };
+      window.speechSynthesis.speak(utter);
+    }
+
+    // 分頁切換
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+      const btns = document.querySelectorAll('.tab-btn');
+      const map = { game: 0, learn: 1, quiz: 2, shop: 3 };
+      if (btns[map[tabName]]) btns[map[tabName]].classList.add('active');
+    }
+
+    // ==================== 分頁 1：互動找碴桌遊邏輯 ====================
+    let gameState = {
+      cardCount: 4,
+      score: 0,
+      streak: 0,
+      round: 1,
+      phase: 'MEMORIZE', // 'MEMORIZE' | 'GUESS' | 'DONE'
+      activeCards: [],   // [{ card, initialSide: 'A'|'B', currentSide: 'A'|'B' }]
+      flippedIndex: -1
+    };
+
+    function setCardCount(count, btnEl) {
+      gameState.cardCount = count;
+      document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      startNewRound();
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startNewRound() {
+      gameState.phase = 'MEMORIZE';
+      gameState.flippedIndex = -1;
+      const picked = shuffleArray(CARDS_DATA).slice(0, gameState.cardCount);
+      gameState.activeCards = picked.map(c => {
+        const side = Math.random() < 0.5 ? 'A' : 'B';
+        return { card: c, initialSide: side, currentSide: side };
+      });
+
+      document.getElementById('story-feedback').classList.remove('show');
+      document.getElementById('game-prompt').innerHTML =
+        `👀 <b>記憶階段</b>：請仔細觀察桌面上這 <b>${gameState.cardCount}</b> 張卡牌目前的圖案狀態！記住後請點下方「遮住眼睛翻牌」`;
+      const mainBtn = document.getElementById('main-game-btn');
+      mainBtn.style.display = 'inline-block';
+      mainBtn.innerHTML = '🙈 我記住了！遮住眼睛翻牌';
+
+      renderTableCards();
+    }
+
+    function renderTableCards() {
+      const container = document.getElementById('table-cards');
+      container.innerHTML = '';
+      gameState.activeCards.forEach((item, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'game-card-wrap';
+        wrap.id = `table-card-${idx}`;
+        const isB = item.currentSide === 'B';
+        wrap.innerHTML = `
+          <div class="game-card-inner ${isB ? 'flipped' : ''}">
+            <div class="game-card-face side-a">
+              ${item.card.renderSVG('A')}
+              <span class="card-badge-num">#${String(item.card.id).padStart(2, '0')} ${item.card.name}</span>
+            </div>
+            <div class="game-card-face side-b">
+              ${item.card.renderSVG('B')}
+              <span class="card-badge-num">#${String(item.card.id).padStart(2, '0')} ${item.card.name}</span>
+            </div>
+          </div>
+        `;
+        wrap.onclick = () => onTableCardClicked(idx);
+        container.appendChild(wrap);
+      });
+    }
+
+    function handleGameAction() {
+      if (gameState.phase === 'MEMORIZE') {
+        // 進入遮眼並偷偷翻轉其中一張牌
+        const overlay = document.getElementById('blindfold-layer');
+        overlay.classList.add('show');
+        AudioFx.playFlip();
+
+        setTimeout(() => {
+          const targetIdx = Math.floor(Math.random() * gameState.activeCards.length);
+          gameState.flippedIndex = targetIdx;
+          const target = gameState.activeCards[targetIdx];
+          target.currentSide = target.initialSide === 'A' ? 'B' : 'A';
+          gameState.phase = 'GUESS';
+
+          renderTableCards();
+        }, 550);
+
+        setTimeout(() => {
+          overlay.classList.remove('show');
+          document.getElementById('game-prompt').innerHTML =
+            `🔍 <b>大家來找碴！</b>有一張牌剛剛被偷偷翻面了，請直接<b>點擊那張改變的卡牌</b>！`;
+          document.getElementById('main-game-btn').style.display = 'none';
+          speakText('大家來找碴！哪一張牌被翻面了呢？', 'zh-TW');
+        }, 1250);
+      } else if (gameState.phase === 'DONE') {
+        gameState.round++;
+        document.getElementById('round-val').textContent = gameState.round;
+        startNewRound();
+      }
+    }
+
+    function onTableCardClicked(idx) {
+      const item = gameState.activeCards[idx];
+      const meta = LEARNING_META[item.card.id];
+
+      if (gameState.phase === 'MEMORIZE') {
+        // 記憶階段點擊卡牌可聽語音提示
+        const desc = item.currentSide === 'A' ? meta.storyA : meta.storyB;
+        speakText(`${item.card.name}：${desc}`, 'zh-TW');
+        return;
+      }
+
+      if (gameState.phase !== 'GUESS') {
+        // 已完成回合後點擊可自由翻牌觀察
+        item.currentSide = item.currentSide === 'A' ? 'B' : 'A';
+        AudioFx.playFlip();
+        renderTableCards();
+        return;
+      }
+
+      const wrapEl = document.getElementById(`table-card-${idx}`);
+      if (idx === gameState.flippedIndex) {
+        // 答對了！
+        AudioFx.playSuccess();
+        gameState.phase = 'DONE';
+        gameState.score += 10 + gameState.streak * 2;
+        gameState.streak++;
+        document.getElementById('score-val').textContent = gameState.score;
+        document.getElementById('streak-val').textContent = gameState.streak;
+
+        wrapEl.classList.add('correct-glow');
+        document.getElementById('game-prompt').innerHTML =
+          `🎉 <b>太棒了！一眼就找出來了！</b>被翻面的就是【<b>#${String(item.card.id).padStart(2, '0')} ${item.card.name}</b>】（${item.card.diffHint}）！`;
+
+        const mainBtn = document.getElementById('main-game-btn');
+        mainBtn.style.display = 'inline-block';
+        mainBtn.innerHTML = '➡️ 進入下一回合挑戰';
+
+        showStoryFeedback(item.card, item.initialSide, item.currentSide);
+        const afterDesc = item.currentSide === 'A' ? meta.storyA : meta.storyB;
+        speakText(`答對了！${afterDesc}`, 'zh-TW');
+      } else {
+        // 答錯了
+        AudioFx.playWrong();
+        gameState.streak = 0;
+        document.getElementById('streak-val').textContent = 0;
+        wrapEl.classList.add('wrong-shake');
+        setTimeout(() => wrapEl.classList.remove('wrong-shake'), 450);
+        document.getElementById('game-prompt').innerHTML =
+          `😮 不是【${item.card.name}】喔！再仔細回想看看，哪一張牌跟剛才不一樣？`;
+      }
+    }
+
+    function showStoryFeedback(card, fromSide, toSide) {
+      const meta = LEARNING_META[card.id];
+      const box = document.getElementById('story-feedback');
+      const fromText = fromSide === 'A' ? meta.storyA : meta.storyB;
+      const toText = toSide === 'A' ? meta.storyA : meta.storyB;
+
+      box.innerHTML = `
+        <div class="compare-pair">
+          <div class="compare-thumb">
+            <span>翻牌前 (${fromSide}面)</span>
+            ${card.renderSVG(fromSide)}
+          </div>
+          <div style="font-size:24px;font-weight:900;color:#DC2626;">➔</div>
+          <div class="compare-thumb" style="border-color:#22C55E;border-width:3px;">
+            <span style="background:#15803D;">翻牌後 (${toSide}面)</span>
+            ${card.renderSVG(toSide)}
+          </div>
+        </div>
+        <div class="story-details">
+          <h3>
+            <span>📖 看圖說故事：#${String(card.id).padStart(2, '0')} ${card.name} (${meta.enName})</span>
+            <button class="voice-btn" onclick="speakText('${toText}', 'zh-TW')">🔊 中文故事朗讀</button>
+            <button class="voice-btn" onclick="speakText('${meta.enName}. ${meta.enSentence.replace(/'/g, "\\'")}', 'en-US')">🔊 English 發音</button>
+          </h3>
+          <p style="margin:4px 0;font-size:14.5px;color:#334155;"><b>• 原本 (${fromSide}面)：</b>${fromText}</p>
+          <p style="margin:4px 0;font-size:14.5px;color:#15803D;"><b>• 變成 (${toSide}面)：</b>${toText}</p>
+          <p style="margin:4px 0;font-size:14px;color:#1D4ED8;font-weight:700;"><b>• English：</b>"${meta.enSentence}"</p>
+          <p style="margin:6px 0 0;font-size:13px;color:#64748B;background:#F8FAFC;padding:6px 10px;border-radius:8px;">💡 ${meta.fact}</p>
+        </div>
+      `;
+      box.classList.add('show');
+    }
+
+    // ==================== 分頁 2：雙語觀察故事館渲染 ====================
+    function initLearnGallery() {
+      const gallery = document.getElementById('learn-gallery');
+      gallery.innerHTML = '';
+
+      CARDS_DATA.forEach(c => {
+        const meta = LEARNING_META[c.id];
+        const cardEl = document.createElement('div');
+        cardEl.className = 'learn-card';
+        cardEl.innerHTML = `
+          <div>
+            <div class="learn-card-top">
+              <h3>#${String(c.id).padStart(2, '0')} ${c.name}</h3>
+              <span class="en-tag">${meta.enName}</span>
+            </div>
+            <div class="interactive-flip-stage">
+              <div class="game-card-wrap" style="width:136px;height:191px;" onclick="this.querySelector('.game-card-inner').classList.toggle('flipped'); AudioFx.playFlip();">
+                <div class="game-card-inner">
+                  <div class="game-card-face side-a">
+                    ${c.renderSVG('A')}
+                    <span class="card-badge-num">A面 (點擊翻面)</span>
+                  </div>
+                  <div class="game-card-face side-b">
+                    ${c.renderSVG('B')}
+                    <span class="card-badge-num">B面 (點擊翻面)</span>
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px;flex:1;">
+                <div style="font-size:13px;background:#FEF9C3;padding:8px 10px;border-radius:10px;border:1px solid #FDE047;">
+                  <b>A面：</b>${meta.storyA}
+                </div>
+                <div style="font-size:13px;background:#DCFCE7;padding:8px 10px;border-radius:10px;border:1px solid #86EFAC;">
+                  <b>B面：</b>${meta.storyB}
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button class="voice-btn" onclick="speakText('${c.name}。A面：${meta.storyA}。B面：${meta.storyB}', 'zh-TW')">🔊 中文解說</button>
+                  <button class="voice-btn" onclick="speakText('${meta.enName}. ${meta.enSentence.replace(/'/g, "\\'")}', 'en-US')">🔊 English</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="learn-note">
+            <div><b>🇬🇧 英文句型：</b>${meta.enSentence}</div>
+            <div style="margin-top:4px;"><b>💡 親子共學：</b>${meta.fact}</div>
+          </div>
+        `;
+        gallery.appendChild(cardEl);
+      });
+    }
+
+    // ==================== 分頁 3：觀察力隨堂測驗 ====================
+    let quizCount = 0;
+    function loadNextQuiz() {
+      document.getElementById('quiz-next-btn').style.display = 'none';
+      document.getElementById('quiz-explain').innerHTML = '';
+
+      const randomCard = CARDS_DATA[Math.floor(Math.random() * CARDS_DATA.length)];
+      const meta = LEARNING_META[randomCard.id];
+
+      document.getElementById('quiz-question-title').innerHTML =
+        `🔍 仔細看【#${String(randomCard.id).padStart(2, '0')} ${randomCard.name} (${meta.enName})】的 A 面與 B 面：${meta.question}`;
+
+      document.getElementById('quiz-cards-stage').innerHTML = `
+        <div style="width:150px;height:210px;border:3px solid #94A3B8;border-radius:14px;background:#FFF;overflow:hidden;position:relative;box-shadow:0 4px 12px rgba(0,0,0,0.08);">
+          <span style="position:absolute;top:6px;left:6px;background:#1E293B;color:#FFF;font-size:11px;font-weight:800;padding:2px 8px;border-radius:6px;">A 面</span>
+          ${randomCard.renderSVG('A')}
+        </div>
+        <div style="font-size:28px;font-weight:900;color:#D97706;">⇄</div>
+        <div style="width:150px;height:210px;border:3px solid #94A3B8;border-radius:14px;background:#FFF;overflow:hidden;position:relative;box-shadow:0 4px 12px rgba(0,0,0,0.08);">
+          <span style="position:absolute;top:6px;left:6px;background:#1D4ED8;color:#FFF;font-size:11px;font-weight:800;padding:2px 8px;border-radius:6px;">B 面</span>
+          ${randomCard.renderSVG('B')}
+        </div>
+      `;
+
+      const options = shuffleArray([
+        { text: randomCard.diffHint, isCorrect: true },
+        { text: meta.wrongOpts[0], isCorrect: false },
+        { text: meta.wrongOpts[1], isCorrect: false }
+      ]);
+
+      const optContainer = document.getElementById('quiz-options');
+      optContainer.innerHTML = '';
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-opt-btn';
+        btn.textContent = '👉 ' + opt.text;
+        btn.onclick = () => {
+          if (document.getElementById('quiz-next-btn').style.display === 'inline-block') return;
+          if (opt.isCorrect) {
+            btn.classList.add('correct');
+            AudioFx.playSuccess();
+            quizCount++;
+            document.getElementById('quiz-score').textContent = quizCount;
+            document.getElementById('quiz-explain').innerHTML =
+              `<span style="color:#15803D;">✅ 答對了！${meta.storyB} (${meta.enSentence})</span>`;
+            speakText(`答對了！${meta.storyB}`, 'zh-TW');
+            document.getElementById('quiz-next-btn').style.display = 'inline-block';
+          } else {
+            btn.classList.add('wrong');
+            AudioFx.playWrong();
+            document.getElementById('quiz-explain').innerHTML =
+              `<span style="color:#DC2626;">😮 再仔細對比看看左右兩張圖喔！</span>`;
+          }
+        };
+        optContainer.appendChild(btn);
+      });
+    }
+
+    // ==================== 分頁 4：說明書縮圖渲染 ====================
+    function initShopPreview() {
+      const box = document.getElementById('shop-rules-preview');
+      if (!box || typeof RULES_CARDS === 'undefined') return;
+      box.innerHTML = RULES_CARDS.map(r => `
+        <div style="width:110px;height:155px;border:2px solid #CA8A04;border-radius:10px;overflow:hidden;position:relative;background:#FEF9C3;">
+          <div style="width:64mm;height:90mm;transform:scale(0.455);transform-origin:top left;">${r.renderHTML('A')}</div>
+        </div>
+      `).join('');
+    }
+
+    // 初始化所有介面
+    window.addEventListener('DOMContentLoaded', () => {
+      startNewRound();
+      initLearnGallery();
+      loadNextQuiz();
+      initShopPreview();
+    });
+  </script>
+</body>
+</html>
