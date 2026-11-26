@@ -2,8 +2,13 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>《大家來找碴！Schau mal!》互動式視覺觀察學習網 & 桌遊教材小舖</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="大家來找碴">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#FACC15">
+  <title>《大家來找碴！Schau mal!》跨平台互動式視覺觀察學習網 & 桌遊教材小舖</title>
   <script src="cards_data.js"></script>
   <style>
     :root {
@@ -19,6 +24,9 @@
     * {
       box-sizing: border-box;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
     body {
       margin: 0;
@@ -212,11 +220,12 @@
       z-index: 10;
     }
 
-    /* 3D 互動卡牌 (維持 6.4 : 9.0 真實比例) */
+    /* 3D 互動卡牌 (維持 6.4 : 9.0 真實比例，完整支援 iOS Safari / Android / Windows / Mac) */
     .game-card-wrap {
       width: 168px;
       height: 236px;
       perspective: 1000px;
+      -webkit-perspective: 1000px;
       cursor: pointer;
       position: relative;
       transition: transform 0.2s;
@@ -229,17 +238,20 @@
       height: 100%;
       position: relative;
       transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
       transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
       border-radius: 14px;
       box-shadow: 0 8px 20px rgba(0,0,0,0.32);
     }
     .game-card-inner.flipped {
       transform: rotateY(180deg);
+      -webkit-transform: rotateY(180deg);
     }
     .game-card-face {
       position: absolute;
       inset: 0;
       backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
       background: #FFFFFF;
       border-radius: 14px;
       border: 4px solid #F8FAFC;
@@ -247,14 +259,64 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      transform: rotateY(0deg) translateZ(1px);
+      -webkit-transform: rotateY(0deg) translateZ(1px);
     }
     .game-card-face.side-b {
-      transform: rotateY(180deg);
+      transform: rotateY(180deg) translateZ(1px);
+      -webkit-transform: rotateY(180deg) translateZ(1px);
     }
     .game-card-face svg {
       width: 100%;
       height: 100%;
       display: block;
+    }
+    /* 跨裝置 RWD 響應式設計 (手機、平板、電腦、觸控大屏皆完美適配) */
+    @media (max-width: 768px) {
+      .navbar {
+        padding: 12px 14px;
+      }
+      .brand-text h1 {
+        font-size: 18px;
+      }
+      .brand-text p {
+        font-size: 11.5px;
+      }
+      .tab-btn {
+        padding: 8px 12px;
+        font-size: 13px;
+        flex: 1 1 calc(50% - 8px);
+        justify-content: center;
+      }
+      main {
+        padding: 14px 12px 44px;
+      }
+      .play-table {
+        padding: 18px 12px;
+        border-width: 5px;
+        border-radius: 20px;
+        min-height: 410px;
+      }
+      .prompt-banner {
+        font-size: 15px;
+        padding: 10px 16px;
+      }
+      .table-cards-grid {
+        gap: 14px;
+      }
+      .game-card-wrap {
+        width: 138px;
+        height: 194px;
+      }
+    }
+    @media (max-width: 420px) {
+      .game-card-wrap {
+        width: 124px;
+        height: 174px;
+      }
+      .gallery-grid, .shop-grid {
+        grid-template-columns: 1fr;
+      }
     }
     .card-badge-num {
       position: absolute;
@@ -583,8 +645,30 @@
       <button class="tab-btn" onclick="switchTab('learn')">📚 有聲觀察故事館</button>
       <button class="tab-btn" onclick="switchTab('quiz')">🧠 觀察力小測驗</button>
       <button class="tab-btn" onclick="switchTab('shop')">🛍️ 實體教材列印小舖</button>
+      <button class="tab-btn" style="background:#DCFCE7;border-color:#16A34A;color:#14532D;" onclick="document.getElementById('share-modal').style.display='flex'">📱 跨平台網址 / QR碼</button>
     </div>
   </nav>
+
+  <!-- 跨平台網址與手機/平板 QR Code 分享視窗 -->
+  <div id="share-modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.72);z-index:999;align-items:center;justify-content:center;padding:16px;" onclick="if(event.target===this)this.style.display='none'">
+    <div style="background:#FFFFFF;border-radius:24px;border:4px solid #FACC15;max-width:460px;width:100%;padding:24px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.35);">
+      <h3 style="margin:0 0 8px;color:#1E3A8A;font-size:21px;">📱 跨平台雲端網址（手機／平板／電腦通用）</h3>
+      <p style="margin:0 0 14px;font-size:13.5px;color:#475569;font-weight:700;">
+        支援 iOS (iPhone/iPad)、Android、Windows、Mac 與教室觸控大屏，無須安裝任何程式，點開網址或掃描 QR Code 即可直接遊玩！
+      </p>
+      <div style="background:#F8FAFC;border:2px solid #CBD5E1;border-radius:16px;padding:14px;margin-bottom:14px;display:inline-block;">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=https%3A%2F%2Fsunking2121-hub.github.io%2Fspot-the-difference-game%2F" alt="跨平台網頁 QR Code" style="width:170px;height:170px;display:block;margin:0 auto;" onerror="this.style.display='none'"/>
+        <div style="font-size:12px;color:#64748B;font-weight:800;margin-top:6px;">📷 用手機或平板相機掃描立即開啟</div>
+      </div>
+      <div style="background:#FEF9C3;border:2px solid #FACC15;border-radius:12px;padding:10px 12px;word-break:break-all;font-size:13.5px;font-weight:900;color:#1E3A8A;margin-bottom:14px;">
+        https://sunking2121-hub.github.io/spot-the-difference-game/
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button onclick="navigator.clipboard.writeText('https://sunking2121-hub.github.io/spot-the-difference-game/'); this.textContent='✅ 已複製跨平台網址！';" style="background:#1D4ED8;color:#FFF;border:none;padding:10px 18px;border-radius:12px;font-weight:900;font-size:14px;cursor:pointer;">📋 複製跨平台網址</button>
+        <button onclick="document.getElementById('share-modal').style.display='none'" style="background:#E2E8F0;color:#1E293B;border:none;padding:10px 18px;border-radius:12px;font-weight:900;font-size:14px;cursor:pointer;">關閉</button>
+      </div>
+    </div>
+  </div>
 
   <!-- 頂部語音小老師狀態與語速控制列 -->
   <div style="background:#FEF3C7;border-bottom:3px solid #F59E0B;padding:10px 24px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
@@ -990,22 +1074,25 @@
       const statusEl = document.getElementById('speaking-text');
       if (statusEl) statusEl.textContent = '🔊 正在朗讀：' + text;
       if (!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = lang;
-      const rateEl = document.getElementById('voice-rate');
-      utter.rate = rateEl ? parseFloat(rateEl.value) : 0.92;
-      if (lang === 'zh-TW') {
-        const select = document.getElementById('voice-select');
-        const voices = window.speechSynthesis.getVoices() || [];
-        const chosen = voices.find(v => select && v.name === select.value) ||
-                       voices.find(v => v.lang.toLowerCase().includes('zh-tw'));
-        if (chosen) utter.voice = chosen;
-      }
-      utter.onend = () => {
-        if (statusEl) statusEl.textContent = '🔈 朗讀完畢：' + text;
-      };
-      window.speechSynthesis.speak(utter);
+      try {
+        window.speechSynthesis.cancel();
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = lang;
+        const rateEl = document.getElementById('voice-rate');
+        utter.rate = rateEl ? parseFloat(rateEl.value) : 0.92;
+        if (lang === 'zh-TW') {
+          const select = document.getElementById('voice-select');
+          const voices = window.speechSynthesis.getVoices() || [];
+          const chosen = voices.find(v => select && select.value && v.name === select.value) ||
+                         voices.find(v => /zh[-_]tw|cmn[-_]hant[-_]tw|zh[-_]hant/i.test(v.lang));
+          if (chosen) utter.voice = chosen;
+        }
+        utter.onend = () => {
+          if (statusEl) statusEl.textContent = '🔈 朗讀完畢：' + text;
+        };
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
     }
 
     // 分頁切換
