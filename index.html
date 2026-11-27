@@ -182,6 +182,157 @@
       color: #1D4ED8;
     }
 
+    /* 1-3人輪流模式與計分板 */
+    .mode-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .player-mode-btn {
+      background: #F8FAFC;
+      border: 2px solid #CBD5E1;
+      color: #334155;
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .player-mode-btn.active {
+      background: #FEF08A;
+      border-color: #CA8A04;
+      color: #78350F;
+      box-shadow: 0 2px 8px rgba(202, 138, 4, 0.22);
+    }
+    .players-scoreboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .player-card {
+      background: #FFFFFF;
+      border: 3px solid #E2E8F0;
+      border-radius: 18px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all 0.25s ease;
+      position: relative;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    }
+    .player-card.p1 { border-left: 8px solid #2563EB; }
+    .player-card.p2 { border-left: 8px solid #EC4899; }
+    .player-card.p3 { border-left: 8px solid #F97316; }
+    .player-card.active-turn {
+      border-color: #FACC15;
+      background: linear-gradient(135deg, #FEFCE8 0%, #FEF9C3 100%);
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 8px 20px rgba(234, 179, 8, 0.28);
+    }
+    .player-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .player-avatar {
+      font-size: 30px;
+      line-height: 1;
+    }
+    .player-name {
+      font-weight: 900;
+      font-size: 16px;
+      color: #1E293B;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .turn-badge {
+      background: #DC2626;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 99px;
+      animation: pulseBadge 1.2s infinite alternate;
+    }
+    @keyframes pulseBadge {
+      from { transform: scale(0.95); }
+      to { transform: scale(1.05); }
+    }
+    .player-sub {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #64748B;
+      margin-top: 2px;
+    }
+    .player-score-box {
+      text-align: right;
+    }
+    .player-score-num {
+      font-size: 24px;
+      font-weight: 900;
+      color: #1E3A8A;
+      line-height: 1;
+    }
+    .player-score-unit {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #64748B;
+    }
+
+    /* 比高分結算頒獎台彈窗 */
+    .podium-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.75);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .podium-modal.show {
+      display: flex;
+    }
+    .podium-card {
+      background: #FFFFFF;
+      border-radius: 26px;
+      border: 4px solid #FACC15;
+      max-width: 500px;
+      width: 100%;
+      padding: 26px 24px;
+      text-align: center;
+      box-shadow: 0 22px 55px rgba(0,0,0,0.38);
+    }
+    .podium-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 18px 0 22px;
+      text-align: left;
+    }
+    .podium-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: #F8FAFC;
+      border: 2px solid #E2E8F0;
+      font-weight: 900;
+    }
+    .podium-row.rank-1 {
+      background: linear-gradient(135deg, #FEF9C3 0%, #FDE047 100%);
+      border-color: #CA8A04;
+      font-size: 17px;
+    }
+
     /* 遊戲桌面區 */
     .play-table {
       background: radial-gradient(circle at center, #15803D 0%, #14532D 100%);
@@ -694,18 +845,54 @@
   <main>
     <!-- 分頁 1：互動找碴大挑戰 -->
     <section id="tab-game" class="tab-panel active">
-      <div class="game-dashboard">
-        <div class="stats-row">
-          <div class="stat-pill">⭐ 得分：<span id="score-val">0</span></div>
-          <div class="stat-pill">🔥 連續答對：<span id="streak-val">0</span></div>
-          <div class="stat-pill">🏆 第 <span id="round-val">1</span> 回合</div>
+      <div class="game-dashboard" style="flex-direction:column;align-items:stretch;gap:14px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+          <div class="mode-controls">
+            <span style="font-weight:900;font-size:14px;color:#475569;">遊玩人數：</span>
+            <button class="player-mode-btn active" onclick="setPlayerCount(1, this)">👤 1人挑戰</button>
+            <button class="player-mode-btn" onclick="setPlayerCount(2, this)">👥 2人輪流</button>
+            <button class="player-mode-btn" onclick="setPlayerCount(3, this)">👨‍👩‍👧 3人同樂</button>
+            <select id="rounds-limit-select" onchange="setRoundsLimit(this.value)" style="padding:7px 10px;border-radius:10px;border:2px solid #CBD5E1;font-weight:800;font-size:13px;background:#FFF;color:#334155;">
+              <option value="3" selected>每人 3 回合</option>
+              <option value="5">每人 5 回合</option>
+              <option value="0">自由無限回合</option>
+            </select>
+          </div>
+          <div class="difficulty-group">
+            <span style="font-weight:900;font-size:14px;color:#475569;">桌面卡牌：</span>
+            <button class="diff-btn" onclick="setCardCount(3, this)">🌱 3 張</button>
+            <button class="diff-btn active" onclick="setCardCount(4, this)">⭐ 4 張</button>
+            <button class="diff-btn" onclick="setCardCount(6, this)">🔥 6 張</button>
+            <button class="diff-btn" onclick="setCardCount(8, this)">👑 8 張</button>
+          </div>
         </div>
-        <div class="difficulty-group">
-          <span style="font-weight:900;font-size:14px;color:#475569;">桌面卡牌數量：</span>
-          <button class="diff-btn" onclick="setCardCount(3, this)">🌱 幼幼 3 張</button>
-          <button class="diff-btn active" onclick="setCardCount(4, this)">⭐ 經典 4 張</button>
-          <button class="diff-btn" onclick="setCardCount(6, this)">🔥 進階 6 張</button>
-          <button class="diff-btn" onclick="setCardCount(8, this)">👑 大師 8 張</button>
+
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-top:2px dashed #FEF08A;padding-top:12px;">
+          <div class="stats-row">
+            <div class="stat-pill">🏆 進度：<span id="round-val">第 1 回合</span></div>
+            <div class="stat-pill" id="turn-pill" style="background:#EFF6FF;border-color:#93C5FD;color:#1D4ED8;">👉 目前輪到：<span id="current-player-label">🐻 玩家 1</span></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="finish-match-btn" class="diff-btn" style="background:#FEF3C7;border-color:#F59E0B;color:#92400E;" onclick="showPodiumModal()">🏆 結算比高分</button>
+            <button class="diff-btn" style="background:#FEE2E2;border-color:#FCA5A5;color:#991B1B;" onclick="resetMatch()">🔄 重新計分</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1-3人玩家計分板 -->
+      <div id="players-scoreboard" class="players-scoreboard"></div>
+
+      <!-- 比高分結算頒獎台彈窗 -->
+      <div id="podium-modal" class="podium-modal" onclick="if(event.target===this)closePodiumModal()">
+        <div class="podium-card">
+          <div style="font-size:52px;line-height:1;margin-bottom:8px;">🏆</div>
+          <h2 id="podium-title" style="margin:0 0 6px;color:#1E3A8A;font-size:24px;">大家來找碴！比高分排行榜</h2>
+          <p id="podium-subtitle" style="margin:0;color:#475569;font-size:14px;font-weight:700;">看看誰是今天的最強眼力小偵探！</p>
+          <div id="podium-list" class="podium-list"></div>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <button class="big-action-btn" style="font-size:15px;padding:11px 22px;" onclick="closePodiumModal(); resetMatch();">🔄 再玩一局（重新計分）</button>
+            <button class="big-action-btn" style="background:#E2E8F0;color:#1E293B;font-size:15px;padding:11px 20px;" onclick="continueMatch()">➕ 繼續加賽</button>
+          </div>
         </div>
       </div>
 
@@ -1105,20 +1292,94 @@
       if (btns[map[tabName]]) btns[map[tabName]].classList.add('active');
     }
 
-    // ==================== 分頁 1：互動找碴桌遊邏輯 ====================
+    // ==================== 分頁 1：互動找碴桌遊邏輯（支援 1-3 人輪流比得分） ====================
+    const PLAYER_PRESETS = [
+      { id: 1, name: '玩家 1', avatar: '🐻', cls: 'p1' },
+      { id: 2, name: '玩家 2', avatar: '🐰', cls: 'p2' },
+      { id: 3, name: '玩家 3', avatar: '🦊', cls: 'p3' }
+    ];
+
     let gameState = {
       cardCount: 4,
-      score: 0,
-      streak: 0,
-      round: 1,
+      playerCount: 1,
+      roundsPerPlayer: 3, // 0 代表自由無限回合
+      currentPlayerIdx: 0,
+      turnsPlayed: 0,
+      players: [],
       phase: 'MEMORIZE', // 'MEMORIZE' | 'GUESS' | 'DONE'
       activeCards: [],   // [{ card, initialSide: 'A'|'B', currentSide: 'A'|'B' }]
       flippedIndex: -1
     };
 
+    function initPlayers(count) {
+      gameState.players = PLAYER_PRESETS.slice(0, count).map(p => ({
+        ...p,
+        score: 0,
+        streak: 0,
+        correctCount: 0,
+        turnsDone: 0
+      }));
+      gameState.currentPlayerIdx = 0;
+      gameState.turnsPlayed = 0;
+    }
+
+    function setPlayerCount(count, btnEl) {
+      gameState.playerCount = count;
+      document.querySelectorAll('.player-mode-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      resetMatch();
+    }
+
+    function setRoundsLimit(val) {
+      gameState.roundsPerPlayer = parseInt(val, 10) || 0;
+      resetMatch();
+    }
+
+    function resetMatch() {
+      initPlayers(gameState.playerCount);
+      closePodiumModal();
+      startNewRound();
+    }
+
+    function renderScoreboard() {
+      const container = document.getElementById('players-scoreboard');
+      if (!container) return;
+      if (gameState.players.length === 0) initPlayers(gameState.playerCount);
+
+      const curP = gameState.players[gameState.currentPlayerIdx];
+      const currentRound = Math.floor(gameState.turnsPlayed / gameState.playerCount) + 1;
+      const roundText = gameState.roundsPerPlayer > 0
+        ? `第 ${Math.min(currentRound, gameState.roundsPerPlayer)} / ${gameState.roundsPerPlayer} 輪`
+        : `第 ${currentRound} 回合`;
+      document.getElementById('round-val').textContent = roundText;
+      document.getElementById('current-player-label').textContent = `${curP.avatar} ${curP.name}`;
+
+      container.innerHTML = gameState.players.map((p, idx) => {
+        const isActive = idx === gameState.currentPlayerIdx;
+        const turnBadge = (isActive && gameState.playerCount > 1)
+          ? '<span class="turn-badge">👉 輪到你囉</span>'
+          : (isActive ? '<span class="turn-badge" style="background:#16A34A;">挑戰中</span>' : '');
+        return `
+          <div class="player-card ${p.cls} ${isActive ? 'active-turn' : ''}">
+            <div class="player-info">
+              <div class="player-avatar">${p.avatar}</div>
+              <div>
+                <div class="player-name">${p.name} ${turnBadge}</div>
+                <div class="player-sub">🔥 連對 ${p.streak} ｜ 已完成 ${p.turnsDone} 題</div>
+              </div>
+            </div>
+            <div class="player-score-box">
+              <div class="player-score-num">${p.score}</div>
+              <div class="player-score-unit">分</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function setCardCount(count, btnEl) {
       gameState.cardCount = count;
-      document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.difficulty-group .diff-btn').forEach(b => b.classList.remove('active'));
       if (btnEl) btnEl.classList.add('active');
       startNewRound();
     }
@@ -1133,6 +1394,7 @@
     }
 
     function startNewRound() {
+      if (gameState.players.length === 0) initPlayers(gameState.playerCount);
       gameState.phase = 'MEMORIZE';
       gameState.flippedIndex = -1;
       const picked = shuffleArray(CARDS_DATA).slice(0, gameState.cardCount);
@@ -1141,13 +1403,17 @@
         return { card: c, initialSide: side, currentSide: side };
       });
 
+      const curP = gameState.players[gameState.currentPlayerIdx];
+      const whoPrefix = gameState.playerCount > 1 ? `${curP.avatar} <b>輪到【${curP.name}】記憶階段</b>：` : `👀 <b>記憶階段</b>：`;
+
       document.getElementById('story-feedback').classList.remove('show');
       document.getElementById('game-prompt').innerHTML =
-        `👀 <b>記憶階段</b>：請仔細觀察桌面上這 <b>${gameState.cardCount}</b> 張卡牌目前的圖案狀態！記住後請點下方「遮住眼睛翻牌」`;
+        `${whoPrefix}請仔細觀察桌面上這 <b>${gameState.cardCount}</b> 張卡牌目前的圖案狀態！記住後請點下方「遮住眼睛翻牌」`;
       const mainBtn = document.getElementById('main-game-btn');
       mainBtn.style.display = 'inline-block';
       mainBtn.innerHTML = '🙈 我記住了！遮住眼睛翻牌';
 
+      renderScoreboard();
       renderTableCards();
     }
 
@@ -1176,7 +1442,12 @@
       });
     }
 
+    function isMatchFinished() {
+      return gameState.roundsPerPlayer > 0 && gameState.turnsPlayed >= gameState.playerCount * gameState.roundsPerPlayer;
+    }
+
     function handleGameAction() {
+      const curP = gameState.players[gameState.currentPlayerIdx];
       if (gameState.phase === 'MEMORIZE') {
         // 進入遮眼並偷偷翻轉其中一張牌
         const overlay = document.getElementById('blindfold-layer');
@@ -1195,21 +1466,29 @@
 
         setTimeout(() => {
           overlay.classList.remove('show');
+          const whoTitle = gameState.playerCount > 1 ? `${curP.avatar} 【${curP.name}】來找碴！` : `🔍 大家來找碴！`;
           document.getElementById('game-prompt').innerHTML =
-            `🔍 <b>大家來找碴！</b>有一張牌剛剛被偷偷翻面了，請直接<b>點擊那張改變的卡牌</b>！`;
+            `<b>${whoTitle}</b> 有一張牌剛剛被偷偷翻面了，請直接<b>點擊那張改變的卡牌</b>！`;
           document.getElementById('main-game-btn').style.display = 'none';
-          speakText('大家來找碴！哪一張牌被翻面了呢？', 'zh-TW');
+          const speakPrompt = gameState.playerCount > 1
+            ? `輪到${curP.name}！哪一張牌被翻面了呢？`
+            : '大家來找碴！哪一張牌被翻面了呢？';
+          speakText(speakPrompt, 'zh-TW');
         }, 1250);
       } else if (gameState.phase === 'DONE') {
-        gameState.round++;
-        document.getElementById('round-val').textContent = gameState.round;
-        startNewRound();
+        if (isMatchFinished()) {
+          showPodiumModal();
+        } else {
+          gameState.currentPlayerIdx = (gameState.currentPlayerIdx + 1) % gameState.playerCount;
+          startNewRound();
+        }
       }
     }
 
     function onTableCardClicked(idx) {
       const item = gameState.activeCards[idx];
       const meta = LEARNING_META[item.card.id];
+      const curP = gameState.players[gameState.currentPlayerIdx];
 
       if (gameState.phase === 'MEMORIZE') {
         // 記憶階段點擊卡牌可聽語音提示
@@ -1231,31 +1510,109 @@
         // 答對了！
         AudioFx.playSuccess();
         gameState.phase = 'DONE';
-        gameState.score += 10 + gameState.streak * 2;
-        gameState.streak++;
-        document.getElementById('score-val').textContent = gameState.score;
-        document.getElementById('streak-val').textContent = gameState.streak;
+        const earned = 10 + curP.streak * 2;
+        curP.score += earned;
+        curP.streak++;
+        curP.correctCount++;
+        curP.turnsDone++;
+        gameState.turnsPlayed++;
+        renderScoreboard();
 
         wrapEl.classList.add('correct-glow');
+        const winnerPrefix = gameState.playerCount > 1 ? `【${curP.avatar} ${curP.name}】` : '';
         document.getElementById('game-prompt').innerHTML =
-          `🎉 <b>太棒了！一眼就找出來了！</b>被翻面的就是【<b>#${String(item.card.id).padStart(2, '0')} ${item.card.name}</b>】（${item.card.diffHint}）！`;
+          `🎉 <b>太棒了！${winnerPrefix}答對了（+${earned} 分）！</b>被翻面的就是【<b>#${String(item.card.id).padStart(2, '0')} ${item.card.name}</b>】（${item.card.diffHint}）！`;
 
         const mainBtn = document.getElementById('main-game-btn');
         mainBtn.style.display = 'inline-block';
-        mainBtn.innerHTML = '➡️ 進入下一回合挑戰';
+        if (isMatchFinished()) {
+          mainBtn.innerHTML = '🏆 查看最終比高分結果！';
+        } else if (gameState.playerCount > 1) {
+          const nextP = gameState.players[(gameState.currentPlayerIdx + 1) % gameState.playerCount];
+          mainBtn.innerHTML = `➡️ 換下一位：${nextP.avatar} ${nextP.name} 挑戰`;
+        } else {
+          mainBtn.innerHTML = '➡️ 進入下一回合挑戰';
+        }
 
         showStoryFeedback(item.card, item.initialSide, item.currentSide);
         const afterDesc = item.currentSide === 'A' ? meta.storyA : meta.storyB;
-        speakText(`答對了！${afterDesc}`, 'zh-TW');
+        speakText(`${winnerPrefix}答對了！${afterDesc}`, 'zh-TW');
       } else {
         // 答錯了
         AudioFx.playWrong();
-        gameState.streak = 0;
-        document.getElementById('streak-val').textContent = 0;
+        curP.streak = 0;
+        renderScoreboard();
         wrapEl.classList.add('wrong-shake');
         setTimeout(() => wrapEl.classList.remove('wrong-shake'), 450);
         document.getElementById('game-prompt').innerHTML =
-          `😮 不是【${item.card.name}】喔！再仔細回想看看，哪一張牌跟剛才不一樣？`;
+          `😮 不是【${item.card.name}】喔！${gameState.playerCount > 1 ? curP.name + '，' : ''}再仔細回想看看，哪一張牌跟剛才不一樣？`;
+      }
+    }
+
+    function showPodiumModal() {
+      const sorted = [...gameState.players].sort((a, b) => (b.score - a.score) || (b.correctCount - a.correctCount));
+      const listEl = document.getElementById('podium-list');
+      const medals = ['🥇', '🥈', '🥉'];
+      let currentRank = 1;
+
+      listEl.innerHTML = sorted.map((p, idx) => {
+        if (idx > 0 && p.score < sorted[idx - 1].score) {
+          currentRank = idx + 1;
+        }
+        const medal = medals[currentRank - 1] || `#${currentRank}`;
+        return `
+          <div class="podium-row ${currentRank === 1 ? 'rank-1' : ''}">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="font-size:24px;">${medal}</span>
+              <span style="font-size:24px;">${p.avatar}</span>
+              <div>
+                <div style="color:#1E293B;">${p.name}</div>
+                <div style="font-size:12px;color:#64748B;font-weight:700;">答對 ${p.correctCount} 題</div>
+              </div>
+            </div>
+            <div style="font-size:22px;color:#1E3A8A;">${p.score} <span style="font-size:13px;">分</span></div>
+          </div>
+        `;
+      }).join('');
+
+      const topScore = sorted[0]?.score ?? 0;
+      const winners = sorted.filter(p => p.score === topScore);
+      const titleEl = document.getElementById('podium-title');
+      const subEl = document.getElementById('podium-subtitle');
+      if (gameState.playerCount === 1) {
+        titleEl.textContent = `🎉 單人挑戰結算：${topScore} 分！`;
+        subEl.textContent = `共完成了 ${sorted[0].turnsDone} 回合的觀察大挑戰！`;
+      } else if (winners.length > 1 && topScore > 0) {
+        titleEl.textContent = `🤝 平手大獲全勝！`;
+        subEl.textContent = `${winners.map(w => w.avatar + ' ' + w.name).join(' 與 ')} 同得最高分 ${topScore} 分！`;
+      } else if (topScore === 0) {
+        titleEl.textContent = `🎮 大家來找碴！比高分排行榜`;
+        subEl.textContent = `還沒開始得分喔，快來翻牌搶分吧！`;
+      } else {
+        titleEl.textContent = `👑 恭喜 ${winners[0].avatar} ${winners[0].name} 奪得冠軍！`;
+        subEl.textContent = `以 ${topScore} 分成為今天的最強眼力小偵探！`;
+      }
+
+      document.getElementById('podium-modal').classList.add('show');
+      if (topScore > 0 && gameState.playerCount > 1) {
+        speakText(titleEl.textContent.replace(/[👑🤝🎉]/g, ''), 'zh-TW');
+      }
+    }
+
+    function closePodiumModal() {
+      document.getElementById('podium-modal').classList.remove('show');
+    }
+
+    function continueMatch() {
+      closePodiumModal();
+      if (isMatchFinished()) {
+        gameState.roundsPerPlayer = 0;
+        const sel = document.getElementById('rounds-limit-select');
+        if (sel) sel.value = '0';
+      }
+      if (gameState.phase === 'DONE') {
+        gameState.currentPlayerIdx = (gameState.currentPlayerIdx + 1) % gameState.playerCount;
+        startNewRound();
       }
     }
 
