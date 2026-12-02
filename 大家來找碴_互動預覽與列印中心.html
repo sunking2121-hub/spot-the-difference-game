@@ -1485,6 +1485,19 @@
       }
     }
 
+    function updateNextTurnButton() {
+      const mainBtn = document.getElementById('main-game-btn');
+      mainBtn.style.display = 'inline-block';
+      if (isMatchFinished()) {
+        mainBtn.innerHTML = '🏆 查看最終比高分結果！';
+      } else if (gameState.playerCount > 1) {
+        const nextP = gameState.players[(gameState.currentPlayerIdx + 1) % gameState.playerCount];
+        mainBtn.innerHTML = `➡️ 換下一位：${nextP.avatar} ${nextP.name} 挑戰`;
+      } else {
+        mainBtn.innerHTML = '➡️ 進入下一回合挑戰';
+      }
+    }
+
     function onTableCardClicked(idx) {
       const item = gameState.activeCards[idx];
       const meta = LEARNING_META[item.card.id];
@@ -1523,17 +1536,7 @@
         document.getElementById('game-prompt').innerHTML =
           `🎉 <b>太棒了！${winnerPrefix}答對了（+${earned} 分）！</b>被翻面的就是【<b>#${String(item.card.id).padStart(2, '0')} ${item.card.name}</b>】（${item.card.diffHint}）！`;
 
-        const mainBtn = document.getElementById('main-game-btn');
-        mainBtn.style.display = 'inline-block';
-        if (isMatchFinished()) {
-          mainBtn.innerHTML = '🏆 查看最終比高分結果！';
-        } else if (gameState.playerCount > 1) {
-          const nextP = gameState.players[(gameState.currentPlayerIdx + 1) % gameState.playerCount];
-          mainBtn.innerHTML = `➡️ 換下一位：${nextP.avatar} ${nextP.name} 挑戰`;
-        } else {
-          mainBtn.innerHTML = '➡️ 進入下一回合挑戰';
-        }
-
+        updateNextTurnButton();
         showStoryFeedback(item.card, item.initialSide, item.currentSide);
         const afterDesc = item.currentSide === 'A' ? meta.storyA : meta.storyB;
         speakText(`${winnerPrefix}答對了！${afterDesc}`, 'zh-TW');
@@ -1541,11 +1544,32 @@
         // 答錯了
         AudioFx.playWrong();
         curP.streak = 0;
-        renderScoreboard();
         wrapEl.classList.add('wrong-shake');
         setTimeout(() => wrapEl.classList.remove('wrong-shake'), 450);
-        document.getElementById('game-prompt').innerHTML =
-          `😮 不是【${item.card.name}】喔！${gameState.playerCount > 1 ? curP.name + '，' : ''}再仔細回想看看，哪一張牌跟剛才不一樣？`;
+
+        if (gameState.playerCount > 1) {
+          // 2人以上比賽：選錯直接結束本回合（0分），公佈正確答案並換下一位
+          gameState.phase = 'DONE';
+          curP.turnsDone++;
+          gameState.turnsPlayed++;
+          renderScoreboard();
+
+          const correctItem = gameState.activeCards[gameState.flippedIndex];
+          const correctWrap = document.getElementById(`table-card-${gameState.flippedIndex}`);
+          if (correctWrap) correctWrap.classList.add('correct-glow');
+
+          document.getElementById('game-prompt').innerHTML =
+            `😅 <b>【${curP.avatar} ${curP.name}】選錯囉（0 分）！</b>其實被翻面的是【<b>#${String(correctItem.card.id).padStart(2, '0')} ${correctItem.card.name}</b>】（${correctItem.card.diffHint}）！`;
+
+          updateNextTurnButton();
+          showStoryFeedback(correctItem.card, correctItem.initialSide, correctItem.currentSide);
+          speakText(`${curP.name}選錯囉，被翻面的是${correctItem.card.name}！`, 'zh-TW');
+        } else {
+          // 1人模式：可繼續猜直到找到正確卡牌
+          renderScoreboard();
+          document.getElementById('game-prompt').innerHTML =
+            `😮 不是【${item.card.name}】喔！再仔細回想看看，哪一張牌跟剛才不一樣？`;
+        }
       }
     }
 
